@@ -1,0 +1,52 @@
+version: '3.8'
+services:
+  tareas-frontend:
+    container_name: tareas-frontend
+    build:
+      context: ./frontend
+    ports:
+      - "4712:5173"
+    depends_on:
+      - tareas-backend
+    networks:
+      - coolify
+
+  tareas-backend:
+    container_name: tareas-backend
+    build:
+      context: ./backend
+    environment:
+      MARIADB_HOST: tareas-database
+      MARIADB_USER: user
+      MARIADB_PASSWORD: password
+      MARIADB_DATABASE: bd
+    depends_on:
+      - database
+    ports:
+      - "2234:3001"
+    networks:
+      - coolify
+
+  database:
+    container_name: tareas-database
+    hostname: tareas-database
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: bd
+      MARIADB_USER: user
+      MARIADB_PASSWORD: password
+      MARIADB_ROOT_PASSWORD: rootpassword
+    ports:
+      - "2235:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - coolify
+
+volumes:
+  db_data:
+
+networks:
+  coolify:
+    external: true
+    name: coolify
